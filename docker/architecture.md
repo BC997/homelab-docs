@@ -11,35 +11,32 @@
 
 ## Overview
 
-cli-docker is the main Docker host. Compose stacks live under `~/docker/`. Puppet manages the host and renders the compose files for most stacks from templates, so a rebuilt host comes back with the same services. Watchtower handles image updates on a weekly schedule (see below).
+cli-docker is the main Docker host. Compose stacks live under `~/docker/`. Since November 2026, Puppet renders every compose and config file there from templates, so a rebuilt host comes back with the same services. See `openvox-compose.md`. Watchtower handles image updates on a weekly schedule (see below).
 
 ## Container inventory
 
-| Container | Purpose |
-|---|---|
-| npm | Reverse proxy and TLS termination |
-| pihole | Local DNS and ad blocking |
-| portainer | Docker management UI |
-| watchtower | Weekly image updates (maintained fork) |
-| prometheus | Metrics collection |
-| grafana | Dashboards |
-| loki | Log aggregation |
-| promtail | Log shipping |
-| influxdb | Time series storage |
-| alertmanager | Alert routing |
-| unifi-poller | UniFi metrics |
-| pve-exporter | Proxmox metrics |
-| gitea | Self hosted git |
-| vaultwarden | Password manager |
-| seerr | Media requests |
-| tautulli | Plex analytics |
-| radarr, sonarr, bazarr | Media library management |
-| audiobookshelf | Audiobook server |
-| cloudflare-ddns | Dynamic DNS for external hostnames |
+| Container | Purpose | Profile |
+|---|---|---|
+| npm | Reverse proxy and TLS termination | `profile::npm` |
+| pihole | Local DNS and ad blocking | `profile::pihole_env` |
+| portainer | Docker management UI | `profile::portainer` |
+| watchtower | Weekly image updates (maintained fork) | `profile::watchtower` |
+| prometheus | Metrics collection | `profile::prometheus_env` |
+| alertmanager | Alert routing | `profile::alertmanager` |
+| pve-exporter | Proxmox metrics | `profile::prometheus_env` |
+| gitea | Self hosted git | `profile::gitea` |
+| vaultwarden | Password manager | `profile::vaultwarden` |
+| seerr | Media requests | `profile::seerr` |
+| tautulli | Plex analytics | `profile::tautulli` |
+| radarr, sonarr, bazarr | Media library management | `profile::arr_stack` |
+| audiobookshelf | Audiobook server | `profile::arr_stack` |
+| cloudflare-ddns | Dynamic DNS for external hostnames | `profile::cloudflare_ddns` |
+
+Grafana, Loki, Promtail, InfluxDB and UniFi Poller were retired in November 2026, after a month stopped. See `openvox-compose.md`.
 
 ## Puppet on cli-docker
 
-cli-docker runs the agent with `role::standard_server` plus service profiles, including `profile::docker`, `profile::arr_stack`, `profile::seerr`, `profile::tautulli`, `profile::pihole_env`, `profile::prometheus_env`, and `profile::nfs_media`. Secrets for these profiles live in the node's eyaml file.
+cli-docker runs the agent with `role::standard_server` plus a service profile for every stack (table above), along with `profile::docker`, `profile::container_check` and `profile::nfs_media`. Secrets for these profiles live in the node's eyaml file and reach the classes as `Sensitive`.
 
 ## Watchtower
 
@@ -51,7 +48,7 @@ The original Watchtower project was archived in December 2025. It kept working h
 | Cleanup of old images | On |
 | Stopped containers | Skipped |
 | Label filter | None, so every container updates unless labeled `com.centurylinklabs.watchtower.enable=false` |
-| Compose file | Hand managed, not rendered by Puppet |
+| Compose file | Rendered by Puppet (`profile::watchtower`), with the notification URL from eyaml |
 
 The swap was done after a monitor only dry run with the fork (`--run-once --monitor-only`), which scanned every container, found the pending updates, and changed nothing. Only the Watchtower container itself restarted.
 

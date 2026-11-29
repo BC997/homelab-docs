@@ -12,7 +12,7 @@ The lab runs on a four node Proxmox VE 9 cluster. Configuration is managed by Op
 
 Networking runs on a UniFi UDM SE with a segmented IoT VLAN and a single reverse proxy entry point using DNS validated TLS certificates.
 
-Observability comes from Prometheus and Grafana covering cluster health, network telemetry, and host metrics, with Loki and Promtail for logs and Alertmanager routing alerts into Home Assistant.
+Observability comes from Prometheus covering cluster health and host metrics, with Alertmanager routing alerts into Home Assistant.
 
 Home automation runs on Home Assistant OS with local integrations across security, climate, appliances, and presence.
 
@@ -38,6 +38,7 @@ Since the last snapshot the lab went through several large changes.
 * **Alerted on drift, not just recorded it.** A checker on the primary reads OpenVoxDB every 5 minutes and sends every failed run, and every change made outside a deploy window, to Home Assistant as a phone alert with the full report log. The open source server leaves `corrective_change` empty, so drift is told apart from planned change by timing against the last r10k deploy. See `openvox/drift-alerts.md`.
 * **Rebuilt Home Assistant around one dashboard and real alerts.** Built with Claude through an approval gated MCP connection: a nine page dashboard, a utility bill breakdown, alerts for lab hosts, the car, laundry, and the fridge, a 7 day alert history, and weekly self updates with a backup before each one. See `haos/architecture.md`.
 * **Fixed lab DNS on a VPN workstation.** The VPN client deliberately drops DNS to the local network. Lab names now resolve through the hosts file instead of weakening the VPN. See `networking/workstation-dns.md`.
+* **Brought every Docker config under OpenVox.** The last hand kept compose files and configs on the Docker host, including the reverse proxy, DNS, Gitea and the password manager, now come from templates. Each one was proven byte for byte against the live file first, so every first run changed nothing and no container was recreated. Bind mounted Prometheus and Alertmanager configs use a staged copy and an in place copy, with a config check and a HUP, since a normal file resource would swap the inode out from under the container. Secrets come from eyaml as `Sensitive`. Four long stopped monitoring stacks were retired with backups, and the old hand kept compose repo was deleted. See `docker/openvox-compose.md`.
 
 ## Roadmap
 
@@ -81,9 +82,10 @@ Since the last snapshot the lab went through several large changes.
 | Doc | Contents |
 |---|---|
 | architecture.md | Container inventory and Puppet managed stacks |
+| openvox-compose.md | Every Docker config under OpenVox: profiles, staged copy pattern, eyaml keys by name, how to change a config, retired stacks |
 | gitea.md | Repo inventory and r10k integration |
 | pihole.md | Pi-hole v6 API auth and local DNS |
-| monitoring-stack.md | Prometheus, Grafana, Loki, InfluxDB, Alertmanager, exporters |
+| monitoring-stack.md | Prometheus, Alertmanager, exporters (Grafana, Loki, InfluxDB and UniFi Poller retired) |
 | plex.md | Plex VM, NFS mount, apt repo, Puppet management |
 | seerr.md | Media requests |
 | tautulli.md | Plex analytics |

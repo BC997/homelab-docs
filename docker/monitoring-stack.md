@@ -2,18 +2,15 @@
 
 ## Overview
 
-The monitoring stack runs on cli-docker under `~/docker/monitoring/` and covers Proxmox nodes, VMs, UniFi hardware, and lab services.
+The monitoring stack runs on cli-docker in `~/docker/prometheus/` (Prometheus and pve-exporter) and `~/docker/alertmanager/`, and covers Proxmox nodes, VMs, and lab services. Every compose and config file is managed by OpenVox, with a staged copy pattern for the bind mounted configs. See `openvox-compose.md`.
 
 | Service | Purpose | Port |
 |---|---|---|
 | Prometheus | Metrics collection | 9090 |
-| Grafana | Dashboards | 3000 |
-| Loki | Log aggregation | 3100 |
-| Promtail | Log shipping | n/a |
-| InfluxDB | Time series storage | 8086 |
 | Alertmanager | Alert routing | 9093 |
-| UniFi Poller | UniFi metrics | 9130 |
 | pve-exporter | Proxmox metrics | 9221 |
+
+Grafana, Loki with Promtail, InfluxDB and UniFi Poller were retired in November 2026, after a month stopped. The UniFi Poller scrape job was removed.
 
 ## Node Exporter
 
@@ -33,6 +30,6 @@ Scrapes the Proxmox API for node and VM metrics across all four nodes. Credentia
 
 Alertmanager sends ProxmoxVMDown and NodeDown alerts to a Home Assistant webhook, which pushes notifications to an iPhone and iPad.
 
-## Grafana
+## Grafana (retired)
 
-Data sources are Prometheus, InfluxDB, and Loki. Dashboards cover Proxmox resources, per VM host metrics, and UniFi devices.
+Grafana used Prometheus, InfluxDB, and Loki as data sources, with dashboards for Proxmox resources, per VM host metrics, and UniFi devices. Its database was kept in a backup when it was retired.

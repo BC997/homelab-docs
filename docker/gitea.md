@@ -12,11 +12,12 @@
 
 | Repo | Purpose |
 |---|---|
-| homelab-puppet | OpenVox code: roles, profiles, Hiera, Puppetfile, setup scripts |
-| homelab-docker | Compose files |
+| homelab-puppet | OpenVox code: roles, profiles, Hiera, Puppetfile, setup scripts, and every Docker compose template |
 | homelab-proxmox | Proxmox configs |
 | homelab-haos | Home Assistant config |
 | homelab-docs | Lab documentation, source for this GitHub snapshot |
+
+The old `homelab-docker` compose repo was deleted in November 2026, once every compose file was rendered by OpenVox from homelab-puppet. Gitea's own compose file is managed by `profile::gitea`.
 
 A separate `homelab-ansible` repo is planned so Ansible stays outside the r10k deploy path.
 
