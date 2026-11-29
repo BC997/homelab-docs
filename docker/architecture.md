@@ -58,4 +58,4 @@ The fork logs `Update session completed` where the original logged `Session done
 
 ## Pi-hole and NPM port note
 
-NPM owns port 80 on this host, so the Pi-hole admin UI runs on a different port.
+Pi-hole uses host networking: DNS on 53 and the web UI on 8080 (`FTLCONF_webserver_port`), because NPM owns port 80 on this host.

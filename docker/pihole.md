@@ -7,9 +7,10 @@
 | Host | cli-docker, 10.0.0.11 |
 | Network mode | host |
 | DNS port | 53 |
+| Web UI port | 8080 (`FTLCONF_webserver_port`) |
 | Version | v6 |
 
-NPM owns port 80 on cli-docker, so the Pi-hole admin UI runs on a different port.
+Pi-hole uses host networking, so it binds straight to the host's ports. NPM owns port 80 on cli-docker, so the Pi-hole web UI runs on 8080.
 
 ## API authentication (v6)
 
